@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         DAP - Lote Produtividade Dedicado (A-K)
+// @name         DAP - Lote Produtividade Dedicado (A-M)
 // @match        *://dap.atento.com.br/*
 // @grant        none
 // ==/UserScript==
@@ -8,7 +8,7 @@
     'use strict';
 
     // =========================================================================
-    // 1. EDITE O CAMPO "notas" DE CADA COMBINAÇÃO (DE A A K)
+    // 1. LISTA ORGANIZADA (A A M) - MANTÉM TUDO E ADICIONA TREINAMENTOS EM [J]
     // =========================================================================
     const COMBINACOES = [
         {
@@ -76,28 +76,44 @@
             notas: 'TEXTO EXCLUSIVO [H] - Edite aqui.'
         },
         {
-            id: 'comb_i',
+            id: 'comb_i_extra',
             letra: 'I',
-            titulo: 'Suporte — Abrir/acompanhar chamados Consultoria (inoperancia)',
-            servico: 'Suporte',
-            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            titulo: 'Roaming — Serviço e descrição iguais (Texto I)',
+            servico: 'Roaming',
+            descricao: 'Roaming',
             notas: 'TEXTO EXCLUSIVO [I] - Edite aqui.'
         },
         {
-            id: 'comb_j',
+            id: 'comb_j_treinamentos',
             letra: 'J',
-            titulo: 'Suporte — Transferencia de linha',
-            servico: 'Suporte',
-            descricao: 'Suportar o cliente/usuario em transferencia de linha',
+            titulo: 'Treinamentos — Orientar usuarios sobre funcionalidades e manuseio',
+            servico: 'Treinamentos',
+            descricao: 'Orientar usuarios sobre as funcionalidades e manuseio dos dispositivos',
             notas: 'TEXTO EXCLUSIVO [J] - Edite aqui.'
         },
         {
             id: 'comb_k',
             letra: 'K',
+            titulo: 'Suporte — Abrir/acompanhar chamados Consultoria (inoperancia)',
+            servico: 'Suporte',
+            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            notas: 'TEXTO EXCLUSIVO [K] - Edite aqui.'
+        },
+        {
+            id: 'comb_l',
+            letra: 'L',
+            titulo: 'Suporte — Transferencia de linha',
+            servico: 'Suporte',
+            descricao: 'Suportar o cliente/usuario em transferencia de linha',
+            notas: 'TEXTO EXCLUSIVO [L] - Edite aqui.'
+        },
+        {
+            id: 'comb_m',
+            letra: 'M',
             titulo: 'Suporte — Transferencia de titularidade',
             servico: 'Suporte',
             descricao: 'Suportar o cliente/usuario em transferencia de titularidade',
-            notas: 'TEXTO EXCLUSIVO [K] - Edite aqui.'
+            notas: 'TEXTO EXCLUSIVO [M] - Edite aqui.'
         }
     ];
 
@@ -107,6 +123,9 @@
         tipoAtendimento: 'Dedicado Presencial',
         solicitacao: 'Chamado'
     };
+
+    const TEMPO_POS_SALVAR_MS = 5500;
+    const TEMPO_POS_RECOMECAR_MS = 1200;
 
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -266,15 +285,16 @@
         const linhas = COMBINACOES.map(c => `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #374151;">
                 <span style="flex:1;line-height:1.25;" title="${c.servico} -> ${c.descricao}">
-                    <strong>[${c.letra}]</strong> ${c.titulo}
+                    <strong>[${c.letra}]</strong> ${c.titulo}<br>
+                    <span style="display:block;margin-top:2px;color:#93c5fd;font-size:11px;">Nota: ${c.notas}</span>
                 </span>
-                <input type="number" min="0" value="0" data-comb-id="${c.id}" style="width:56px;padding:4px;border-radius:4px;border:none;color:#000;text-align:center;">
+                <input type="number" min="0" value="0" data-comb-id="${c.id}" style="width:56px;padding:4px;border-radius:4px;border:1px solid #4b5563;background:#1f2937;color:#fde047;font-weight:bold;text-align:center;">
             </div>
         `).join('');
 
         painel.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <strong style="color:#fbbf24;font-size:13px;">📋 Combinações (0 = não preenche)</strong>
+                <strong style="color:#fbbf24;font-size:13px;">Combinações A–M (0 = não preenche)</strong>
                 <button id="dap-zerar" type="button" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:2px 7px;cursor:pointer;font-size:11px;">Zerar tudo</button>
             </div>
             <div>${linhas}</div>
