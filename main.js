@@ -774,7 +774,7 @@
                     await preencherUmaComb(comb, qtd);
 
                     /*
-                    // Envio automático + captura de carimbo (remova /* e */ para ativar)
+                    // Envio automático + captura de carimbo
                     await sleep(300);
                     const btnSalvar = acharBotaoPorRotulo('SALVAR');
                     if (btnSalvar) btnSalvar.click();
