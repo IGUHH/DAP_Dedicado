@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         DAP - Lote Produtividade Dedicado (A-M)
+// @name         DAP - Lote Produtividade Dedicado (Subtópicos Separados)
 // @match        *://dap.atento.com.br/*
 // @grant        none
 // ==/UserScript==
@@ -8,112 +8,465 @@
     'use strict';
 
     // =========================================================================
-    // 1. LISTA ORGANIZADA (A A M) - MANTÉM TUDO E ADICIONA TREINAMENTOS EM [J]
+    // 1. CADA SUBTÓPICO COMO UMA COMBINAÇÃO SEPARADA (PRODUTIVIDADE.DOCX)
     // =========================================================================
     const COMBINACOES = [
+        // ATIVIDADE
         {
-            id: 'comb_a',
-            letra: 'A',
+            id: 'comb_01',
+            letra: 'A1',
             titulo: 'ATIVIDADE — Atividade sem necessidade de registro',
             servico: 'ATIVIDADE',
             descricao: 'ATIVIDADE SEM NECESSIDADE DE REGISTRO',
-            notas: 'TEXTO EXCLUSIVO [A] - Edite aqui.'
+            notas: 'Atividade sem necessidade de registro no sistema.'
         },
+
+        // 1. DEVICES -> CONFIGURAR DISPOSITIVOS (9 subtópicos)
         {
-            id: 'comb_b',
-            letra: 'B',
-            titulo: 'Devices — Configurar dispositivos',
+            id: 'comb_02',
+            letra: 'B1',
+            titulo: 'Devices / Configurar dispositivos — Tela inicial (Android/iOS)',
             servico: 'Devices',
             descricao: 'Configurar dispositivos',
-            notas: 'TEXTO EXCLUSIVO [B] - Edite aqui.'
+            notas: '1. Configuracao tela inicial em aparelhos (Android/iOS).'
         },
         {
-            id: 'comb_c',
-            letra: 'C',
-            titulo: 'Devices — Instalar dispositivos',
+            id: 'comb_03',
+            letra: 'B2',
+            titulo: 'Devices / Configurar dispositivos — MDM e instalacao de apps',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '2. Configuracao de MDM e instalacao de aplicativos (apps) que fazem a gestao do aparelho (fisico ou plataforma MDM).'
+        },
+        {
+            id: 'comb_04',
+            letra: 'B3',
+            titulo: 'Devices / Configurar dispositivos — e-SIM (chip virtual)',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '3. Configuracao de e-SIM (chip virtual).'
+        },
+        {
+            id: 'comb_05',
+            letra: 'B4',
+            titulo: 'Devices / Configurar dispositivos — Atualizacao de SO (Android/iOS)',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '4. Atualizacao de sistemas operacionais de aparelhos (Android/iOS).'
+        },
+        {
+            id: 'comb_06',
+            letra: 'B5',
+            titulo: 'Devices / Configurar dispositivos — Ativacao/troca de chip fisico/virtual',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '5. Ativacao/troca de chip fisico e/ou virtual.'
+        },
+        {
+            id: 'comb_07',
+            letra: 'B6',
+            titulo: 'Devices / Configurar dispositivos — Reset (fisico ou MDM)',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '6. Reset do aparelho fisico ou via plataforma MDM (para devolucao de uso, descarte ou novo usuario).'
+        },
+        {
+            id: 'comb_08',
+            letra: 'B7',
+            titulo: 'Devices / Configurar dispositivos — Teste envio/descarte/malotes',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '7. Teste de aparelho para envio e/ou descarte ou conferencia de aparelhos recebidos (malotes e outros).'
+        },
+        {
+            id: 'comb_09',
+            letra: 'B8',
+            titulo: 'Devices / Configurar dispositivos — Configuracao de e-mails',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '8. Configuracao de e-mails.'
+        },
+        {
+            id: 'comb_10',
+            letra: 'B9',
+            titulo: 'Devices / Configurar dispositivos — Envio para assistencia/autorizada',
+            servico: 'Devices',
+            descricao: 'Configurar dispositivos',
+            notas: '9. Preparacao e envio de aparelhos danificados para a assistencia tecnica ou autorizada.'
+        },
+
+        // 2. DEVICES -> INSTALAR DISPOSITIVOS (2 subtópicos)
+        {
+            id: 'comb_11',
+            letra: 'C1',
+            titulo: 'Devices / Instalar dispositivos — Insercao de chips (Android/iOS)',
             servico: 'Devices',
             descricao: 'Instalar dispositivos',
-            notas: 'TEXTO EXCLUSIVO [C] - Edite aqui.'
+            notas: '1. Insercao de chips fisicos e virtuais em aparelhos (Android/iOS).'
         },
         {
-            id: 'comb_d',
-            letra: 'D',
-            titulo: 'Devices — Realizar transferencia de agenda',
+            id: 'comb_12',
+            letra: 'C2',
+            titulo: 'Devices / Instalar dispositivos — Pelicula e capinhas (Android/iOS)',
+            servico: 'Devices',
+            descricao: 'Instalar dispositivos',
+            notas: '2. Aplicacao de pelicula e capinhas em aparelhos (Android/iOS).'
+        },
+
+        // 3. DEVICES -> REALIZAR TRANSFERENCIA DE AGENDA (1 subtópico)
+        {
+            id: 'comb_13',
+            letra: 'D1',
+            titulo: 'Devices / Transferencia de agenda — Backup aparelho antigo p/ novo',
             servico: 'Devices',
             descricao: 'Realizar transferencia de agenda',
-            notas: 'TEXTO EXCLUSIVO [D] - Edite aqui.'
+            notas: '1. Auxilio em backup para transferir informacoes do aparelho antigo p/ o novo aparelho.'
+        },
+
+        // 4. FATURAMENTO -> SUPORTAR DÚVIDAS DE FATURAMENTO (3 subtópicos)
+        {
+            id: 'comb_14',
+            letra: 'E1',
+            titulo: 'Faturamento / Duvidas — Emissao de faturas via Meu Vivo',
+            servico: 'Faturamento',
+            descricao: 'Suportar o cliente/usuarios sobre duvidas de faturamento',
+            notas: '1. Emissao de faturas via plataforma Meu Vivo.'
         },
         {
-            id: 'comb_e',
-            letra: 'E',
-            titulo: 'Inventario — Controlar o parque do cliente',
+            id: 'comb_15',
+            letra: 'E2',
+            titulo: 'Faturamento / Duvidas — Solicitacao de faturas via consultoria',
+            servico: 'Faturamento',
+            descricao: 'Suportar o cliente/usuarios sobre duvidas de faturamento',
+            notas: '2. Solicitacao de faturas via consultoria de relacionamento.'
+        },
+        {
+            id: 'comb_16',
+            letra: 'E3',
+            titulo: 'Faturamento / Duvidas — Exportar fatura PDF ou FEBRABAN',
+            servico: 'Faturamento',
+            descricao: 'Suportar o cliente/usuarios sobre duvidas de faturamento',
+            notas: '3. Exportar fatura em PDF ou FEBRABAM para visualizar em Excel ou outros aplicativos.'
+        },
+
+        // 5. INVENTÁRIO -> CONTROLAR O PARQUE DO CLIENTE (10 subtópicos)
+        {
+            id: 'comb_17',
+            letra: 'F1',
+            titulo: 'Inventario / Controlar parque — Organizacao no estoque do cliente',
             servico: 'Inventario',
             descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
-            notas: 'TEXTO EXCLUSIVO [E] - Edite aqui.'
+            notas: '1. Auxilio em organizacao de linhas, aparelhos e chips no estoque do cliente.'
         },
         {
-            id: 'comb_f',
-            letra: 'F',
-            titulo: 'Inventario — Elaborar o inventario do parque',
+            id: 'comb_18',
+            letra: 'F2',
+            titulo: 'Inventario / Controlar parque — Conferencia com nota fiscal',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '2. Conferencia de aparelhos, linhas e chips comprados com a nota fiscal entregue pela Vivo ou terceiros.'
+        },
+        {
+            id: 'comb_19',
+            letra: 'F3',
+            titulo: 'Inventario / Controlar parque — Validacao estoque vs controle',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '3. Validacao de linhas, aparelhos e chips que constam no estoque com o controle do cliente.'
+        },
+        {
+            id: 'comb_20',
+            letra: 'F4',
+            titulo: 'Inventario / Controlar parque — Troca de utilizacao entre colaboradores',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '4. Atualizacao ou consulta para troca de utilizacao de aparelhos entre colaboradores.'
+        },
+        {
+            id: 'comb_21',
+            letra: 'F5',
+            titulo: 'Inventario / Controlar parque — Troca/retirada/entrega/envio',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '5. Troca, retirada, entrega ou envio de aparelhos e chips p/ colaboradores e/ou estoque.'
+        },
+        {
+            id: 'comb_22',
+            letra: 'F6',
+            titulo: 'Inventario / Controlar parque — Solicitacao ou verificacao em estoque',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '6. Solicitacao de aparelhos e linhas (novos e backup) ou verificacao no estoque.'
+        },
+        {
+            id: 'comb_23',
+            letra: 'F7',
+            titulo: 'Inventario / Controlar parque — Contato com colaboradores',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '7. Contato com colaboradores (telefone, e-mail, Teams, WhatsApp, etc).'
+        },
+        {
+            id: 'comb_24',
+            letra: 'F8',
+            titulo: 'Inventario / Controlar parque — Planilhas e plataformas de chamados',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '8. Atualizacao ou consulta de informacoes em planilhas de controle e plataformas de controle de chamados do cliente: (linhas, aparelhos e chips) disponibilizados ou retidos dos colaboradores.'
+        },
+        {
+            id: 'comb_25',
+            letra: 'F9',
+            titulo: 'Inventario / Controlar parque — Listagem danificados p/ autorizada',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '9. Envio de listagem para aparelhos danificados para a autorizada.'
+        },
+        {
+            id: 'comb_26',
+            letra: 'F10',
+            titulo: 'Inventario / Controlar parque — Termo de responsabilidade/devolucao',
+            servico: 'Inventario',
+            descricao: 'Controlar o parque do cliente (equipamentos novos, backups, assistencia tecnica, emprestimo, etc)',
+            notas: '10. Preenchimento e envio de termo de responsabilidade ou termo de devolucao de aparelhos e chips.'
+        },
+
+        // 6. INVENTÁRIO -> ELABORAR O INVENTÁRIO DO PARQUE (3 subtópicos)
+        {
+            id: 'comb_27',
+            letra: 'G1',
+            titulo: 'Inventario / Elaborar inventario — Planilha de ativos',
             servico: 'Inventario',
             descricao: 'Elaborar o inventario do parque, usuarios e devices',
-            notas: 'TEXTO EXCLUSIVO [F] - Edite aqui.'
+            notas: '1. Criacao de planilhas para controle de ativos (aparelhos, linhas e chips).'
         },
         {
-            id: 'comb_g',
-            letra: 'G',
-            titulo: 'Portabilidade — Suportar o cliente/usuario nas portabilidades',
+            id: 'comb_28',
+            letra: 'G2',
+            titulo: 'Inventario / Elaborar inventario — Planilha estoque ou descarte',
+            servico: 'Inventario',
+            descricao: 'Elaborar o inventario do parque, usuarios e devices',
+            notas: '2. Criacao de planilha so para estoque ou descarte.'
+        },
+        {
+            id: 'comb_29',
+            letra: 'G3',
+            titulo: 'Inventario / Elaborar inventario — Planilha chamados e SLA',
+            servico: 'Inventario',
+            descricao: 'Elaborar o inventario do parque, usuarios e devices',
+            notas: '3. Criacao de planilha para chamados e SLA de atendimentos.'
+        },
+
+        // 7. PORTABILIDADE -> SUPORTAR NAS PORTABILIDADES (5 subtópicos)
+        {
+            id: 'comb_30',
+            letra: 'H1',
+            titulo: 'Portabilidade — Organizacao de linhas p/ Vivo (bipagem/identificacao)',
             servico: 'Portabilidade',
             descricao: 'Suportar o cliente/usuario nas portabilidades',
-            notas: 'TEXTO EXCLUSIVO [G] - Edite aqui.'
+            notas: '1. Auxilio em organizacao de linhas a serem portadas da operadora xxx p/ a Vivo, (bipagem e identificacao).'
         },
         {
-            id: 'comb_h',
-            letra: 'H',
-            titulo: 'Roaming — Suportar o cliente/usuario em Roaming',
+            id: 'comb_31',
+            letra: 'H2',
+            titulo: 'Portabilidade — Conferencia com romaneio da Vivo',
+            servico: 'Portabilidade',
+            descricao: 'Suportar o cliente/usuario nas portabilidades',
+            notas: '2. Conferencia de linhas com o romaneio da operadora Vivo.'
+        },
+        {
+            id: 'comb_32',
+            letra: 'H3',
+            titulo: 'Portabilidade — Suporte em agendamento (consultoria/pos-venda)',
+            servico: 'Portabilidade',
+            descricao: 'Suportar o cliente/usuario nas portabilidades',
+            notas: '3. Suporte em agendamento junto a (consultoria de relacionamento/pos-venda) das linhas a serem portadas para a operadora Vivo.'
+        },
+        {
+            id: 'comb_33',
+            letra: 'H4',
+            titulo: 'Portabilidade — Suporte na ativacao das linhas portadas',
+            servico: 'Portabilidade',
+            descricao: 'Suportar o cliente/usuario nas portabilidades',
+            notas: '4. Suporte no procedimento de ativacao das linhas portadas para os colaboradores.'
+        },
+        {
+            id: 'comb_34',
+            letra: 'H5',
+            titulo: 'Portabilidade — Validacao e atualizacao das linhas portadas',
+            servico: 'Portabilidade',
+            descricao: 'Suportar o cliente/usuario nas portabilidades',
+            notas: '5. Validacao e atualizacao das linhas que foram portadas.'
+        },
+
+        // 8. ROAMING -> SUPORTAR EM ROAMING (4 subtópicos) + EXTRA
+        {
+            id: 'comb_35',
+            letra: 'I1',
+            titulo: 'Roaming — Ativacao/bloqueio roaming internacional (Meu Vivo Empresas)',
             servico: 'Roaming',
             descricao: 'Suportar o cliente/usuario em Roaming',
-            notas: 'TEXTO EXCLUSIVO [H] - Edite aqui.'
+            notas: '1. Ativacao/bloqueio de roaming internacional via consultoria de plataforma Meu Vivo Empresas.'
         },
         {
-            id: 'comb_i_extra',
-            letra: 'I',
-            titulo: 'Roaming — Serviço e descrição iguais (Texto I)',
+            id: 'comb_36',
+            letra: 'I2',
+            titulo: 'Roaming — Roaming internacional e pacotes via consultoria',
+            servico: 'Roaming',
+            descricao: 'Suportar o cliente/usuario em Roaming',
+            notas: '2. Solicitacao de ativacao/bloqueio de roaming internacional via consultoria de relacionamento e contratacao e cancelamento de pacotes (diario/mensal).'
+        },
+        {
+            id: 'comb_37',
+            letra: 'I3',
+            titulo: 'Roaming — Configuracao de rede movel/roaming fora do pais',
+            servico: 'Roaming',
+            descricao: 'Suportar o cliente/usuario em Roaming',
+            notas: '3. Configuracao de rede movel/roaming fora do pais.'
+        },
+        {
+            id: 'comb_38',
+            letra: 'I4',
+            titulo: 'Roaming — Envio do guia de bolso',
+            servico: 'Roaming',
+            descricao: 'Suportar o cliente/usuario em Roaming',
+            notas: '4. Envio do guia de bolso (para apoio e correcao de falhas).'
+        },
+        {
+            id: 'comb_39',
+            letra: 'I5',
+            titulo: 'Roaming — Roaming (Servico e descricao iguais)',
             servico: 'Roaming',
             descricao: 'Roaming',
-            notas: 'TEXTO EXCLUSIVO [I] - Edite aqui.'
+            notas: 'Atendimento referente a Roaming com servico e descricao Roaming.'
         },
+
+        // 9. SUPORTE -> INOPERÂNCIA DE DADOS, VOZ, SMS E TOTAL (7 subtópicos)
         {
-            id: 'comb_j_treinamentos',
-            letra: 'J',
-            titulo: 'Treinamentos — Orientar usuarios sobre funcionalidades e manuseio',
-            servico: 'Treinamentos',
-            descricao: 'Orientar usuarios sobre as funcionalidades e manuseio dos dispositivos',
-            notas: 'TEXTO EXCLUSIVO [J] - Edite aqui.'
-        },
-        {
-            id: 'comb_k',
-            letra: 'K',
-            titulo: 'Suporte — Abrir/acompanhar chamados Consultoria (inoperancia)',
+            id: 'comb_40',
+            letra: 'J1',
+            titulo: 'Suporte / Inoperancia — Atualizacao de linhas (voz/dados) p/ consultoria',
             servico: 'Suporte',
             descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
-            notas: 'TEXTO EXCLUSIVO [K] - Edite aqui.'
+            notas: '1. Atualizacao de linhas com problemas de (voz/dados) junto a consultoria de relacionamento.'
         },
         {
-            id: 'comb_l',
-            letra: 'L',
-            titulo: 'Suporte — Transferencia de linha',
+            id: 'comb_41',
+            letra: 'J2',
+            titulo: 'Suporte / Inoperancia — Atualizacao (reconcilie) Meu Vivo Empresas',
+            servico: 'Suporte',
+            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            notas: '2. Atualizacao (reconcilie) de linhas com problemas de (voz/dados) via plataforma Meu Vivo Empresas.'
+        },
+        {
+            id: 'comb_42',
+            letra: 'J3',
+            titulo: 'Suporte / Inoperancia — Chamado tecnico problemas criticos (voz/dados)',
+            servico: 'Suporte',
+            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            notas: '3. Abertura de chamado tecnico de linhas com problemas criticos de (voz/dados).'
+        },
+        {
+            id: 'comb_43',
+            letra: 'J4',
+            titulo: 'Suporte / Inoperancia — Ativacao/bloqueio/desbloqueio linhas',
+            servico: 'Suporte',
+            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            notas: '4. Ativacao e bloqueio e desbloqueio de linhas: (suspensas e bloqueio temporario).'
+        },
+        {
+            id: 'comb_44',
+            letra: 'J5',
+            titulo: 'Suporte / Inoperancia — Sinistro (perda/furto/roubo) e B.O.',
+            servico: 'Suporte',
+            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            notas: '5. Solicitacao de bloqueio e desbloqueio de linhas com sinistro (perda/furto/roubo) - envio de documentos (boletim de ocorrencia).'
+        },
+        {
+            id: 'comb_45',
+            letra: 'J6',
+            titulo: 'Suporte / Inoperancia — Verificacao de planos e servicos ativos',
+            servico: 'Suporte',
+            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            notas: '6. Verificacao de planos e servicos ativos na linha.'
+        },
+        {
+            id: 'comb_46',
+            letra: 'J7',
+            titulo: 'Suporte / Inoperancia — Validacao de multa contratual',
+            servico: 'Suporte',
+            descricao: 'Abrir e acompanhar chamados junto a Consultoria referente a inoperancia de dados, voz, sms e total',
+            notas: '7. Validacao de multa contratual.'
+        },
+
+        // 10. SUPORTE -> TRANSFERÊNCIA DE LINHA (1 subtópico)
+        {
+            id: 'comb_47',
+            letra: 'K1',
+            titulo: 'Suporte / Transferencia de linha — Solicitacao de MUREG',
             servico: 'Suporte',
             descricao: 'Suportar o cliente/usuario em transferencia de linha',
-            notas: 'TEXTO EXCLUSIVO [L] - Edite aqui.'
+            notas: '1. Solicitacao de MUREG (mudanca de area de registro) da linha (DDD/numero) que pertence a um DDD e migra para outro DDD.'
         },
+
+        // 11. SUPORTE -> TRANSFERÊNCIA DE TITULARIDADE (5 subtópicos)
         {
-            id: 'comb_m',
-            letra: 'M',
-            titulo: 'Suporte — Transferencia de titularidade',
+            id: 'comb_48',
+            letra: 'L1',
+            titulo: 'Suporte / Titularidade — Envio documentacao PJ/PF, PJ/PJ, PF/PJ',
             servico: 'Suporte',
             descricao: 'Suportar o cliente/usuario em transferencia de titularidade',
-            notas: 'TEXTO EXCLUSIVO [M] - Edite aqui.'
+            notas: '1. Solicitacao e/ou envio via e-mail de documentacao de transferencia de titularidade entre (PJ p/ PF), (PJ p/ PJ) e (PF p/ PJ), para a consultoria de relacionamento.'
+        },
+        {
+            id: 'comb_49',
+            letra: 'L2',
+            titulo: 'Suporte / Titularidade — Termo de transferencia com colaborador',
+            servico: 'Suporte',
+            descricao: 'Suportar o cliente/usuario em transferencia de titularidade',
+            notas: '2. Auxilio, conferencia e preenchimento de termo de transferencia de documentacao com o colaborador.'
+        },
+        {
+            id: 'comb_50',
+            letra: 'L3',
+            titulo: 'Suporte / Titularidade — Orientacao pre e pos transferencia',
+            servico: 'Suporte',
+            descricao: 'Suportar o cliente/usuario em transferencia de titularidade',
+            notas: '3. Orientacao do procedimento (pre e pos) de transferencia de titularidade para o (colaborador/empresa).'
+        },
+        {
+            id: 'comb_51',
+            letra: 'L4',
+            titulo: 'Suporte / Titularidade — Validacao transferencia efetivada',
+            servico: 'Suporte',
+            descricao: 'Suportar o cliente/usuario em transferencia de titularidade',
+            notas: '4. Validacao da transferencia de titularidade efetivada.'
+        },
+        {
+            id: 'comb_52',
+            letra: 'L5',
+            titulo: 'Suporte / Titularidade — Residual de linha na consultoria',
+            servico: 'Suporte',
+            descricao: 'Suportar o cliente/usuario em transferencia de titularidade',
+            notas: '5. Solicitacao e informacao de residual de linha na consultoria (cancelamento / transferencia de titularidade) para o cliente/colaborador.'
+        },
+
+        // 12. TREINAMENTOS -> ORIENTAR USUÁRIOS SOBRE FUNCIONALIDADES E MANUSEIO (2 subtópicos)
+        {
+            id: 'comb_53',
+            letra: 'M1',
+            titulo: 'Treinamentos — Treinamento do MVE ou auxilio com duvidas',
+            servico: 'Treinamentos',
+            descricao: 'Orientar usuarios sobre as funcionalidades e manuseio dos dispositivos',
+            notas: '1. Ministrar treinamento do MVE ou auxiliar com duvidas.'
+        },
+        {
+            id: 'comb_54',
+            letra: 'M2',
+            titulo: 'Treinamentos — Treinamento Vivo Gestao ou tirar duvidas',
+            servico: 'Treinamentos',
+            descricao: 'Orientar usuarios sobre as funcionalidades e manuseio dos dispositivos',
+            notas: '2. Ministrar treinamento Vivo Gestao ou tirar duvidas.'
         }
     ];
 
@@ -227,6 +580,21 @@
         return await esperarOpcao('CLIENTE', FIXOS.cliente, 24);
     }
 
+    function acharBotaoPorRotulo(rotulo) {
+        const alvo = normalizarTexto(rotulo);
+        const { doc } = getFormContext();
+        const candidatos = Array.from(doc.querySelectorAll('a, button, input[type="button"], input[type="submit"]'));
+        return candidatos.find(el => normalizarTexto(el.textContent || el.value || '').includes(alvo)) || null;
+    }
+
+    async function clicarRecomecarSeDisponivel() {
+        const btnRecomecar = acharBotaoPorRotulo('RECOMECAR');
+        if (btnRecomecar) {
+            btnRecomecar.click();
+            await sleep(TEMPO_POS_RECOMECAR_MS);
+        }
+    }
+
     async function aplicarFixos() {
         const cData = getById('DT_ATENDIMENTO');
         if (cData) {
@@ -286,7 +654,7 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #374151;">
                 <span style="flex:1;line-height:1.25;" title="${c.servico} -> ${c.descricao}">
                     <strong>[${c.letra}]</strong> ${c.titulo}<br>
-                    <span style="display:block;margin-top:2px;color:#93c5fd;font-size:11px;">Nota: ${c.notas}</span>
+                    <span style="display:block;margin-top:2px;color:#4ade80;font-size:11px;">Nota: ${c.notas}</span>
                 </span>
                 <input type="number" min="0" value="0" data-comb-id="${c.id}" style="width:56px;padding:4px;border-radius:4px;border:1px solid #4b5563;background:#1f2937;color:#fde047;font-weight:bold;text-align:center;">
             </div>
@@ -294,7 +662,7 @@
 
         painel.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <strong style="color:#fbbf24;font-size:13px;">Combinações A–M (0 = não preenche)</strong>
+                <strong style="color:#fbbf24;font-size:13px;">Combinações (${COMBINACOES.length} itens)</strong>
                 <button id="dap-zerar" type="button" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:2px 7px;cursor:pointer;font-size:11px;">Zerar tudo</button>
             </div>
             <div>${linhas}</div>
@@ -340,11 +708,10 @@
                     /*
                     // Envio automático desativado
                     await sleep(300);
-                    const { doc } = getFormContext();
-                    const btnSalvar = Array.from(doc.querySelectorAll('a, button, input[type="button"], input[type="submit"]'))
-                        .find(el => normalizarTexto(el.textContent || el.value || '') === 'SALVAR');
+                    const btnSalvar = acharBotaoPorRotulo('SALVAR');
                     if (btnSalvar) btnSalvar.click();
-                    await sleep(1200);
+                    await sleep(TEMPO_POS_SALVAR_MS);
+                    await clicarRecomecarSeDisponivel();
                     */
                 } catch (err) {
                     logEl.textContent = `Erro em [${comb.letra}]: ${err.message}`;
