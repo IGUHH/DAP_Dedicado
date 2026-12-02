@@ -478,7 +478,7 @@
 
     function getFormContext() {
         const ifr = document.getElementById('frame_prod');
-        if (ifr && ifr.contentDocument && ifr.contentDocument.getElementById('DT_ATENDIMENTO')) {
+        if (ifr && ifr.contentDocument && (ifr.contentDocument.getElementById('DT_ATENDIMENTO') || ifr.contentDocument.body)) {
             return { doc: ifr.contentDocument, win: ifr.contentWindow };
         }
         return { doc: document, win: window };
@@ -573,7 +573,7 @@
     }
 
     // =========================================================================
-    // 2. CAPTURA E ARMAZENAMENTO DE CARIMBOS APÓS ENVIAR
+    // 2. CAPTURA E VALIDAÇÃO DO BLOCO "CARIMBO" APÓS ENVIAR
     // =========================================================================
     function lerCarimbosSalvos() {
         try {
@@ -596,36 +596,60 @@
         localStorage.removeItem(STORAGE_CARIMBOS_KEY);
     }
 
-    function capturarTextoCarimboPosEnvio() {
-        const { doc } = getFormContext();
-        const alvos = [doc, document];
-        const trechos = [];
+    function extrairBlocoCarimboDeDocumento(doc) {
+        if (!doc || !doc.body) return null;
 
-        for (const raiz of alvos) {
-            if (!raiz || !raiz.body) continue;
-            const candidatos = Array.from(raiz.querySelectorAll(
-                '.scFormMessage, .scErrorMessage, .swal2-html-container, .swal2-title, [id*="msg"], [class*="msg"], [class*="alert"], [class*="toast"], [role="alert"]'
-            ));
+        const elementos = Array.from(doc.querySelectorAll('div, pre, textarea, p, td, section, article'));
+        let melhorTexto = null;
 
-            for (const el of candidatos) {
-                if (el.closest && el.closest('#dap-painel-lote')) continue;
-                const txt = (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
-                if (txt && txt.length >= 4 && txt.length <= 1500 && !trechos.includes(txt)) {
-                    trechos.push(txt);
+        for (const el of elementos) {
+            if (el.closest && el.closest('#dap-painel-lote')) continue;
+            const bruto = (el.tagName === 'TEXTAREA' ? el.value : (el.innerText || el.textContent || '')).trim();
+            if (!bruto) continue;
+
+            const temMarcador =
+                bruto.includes('Tabulador Produtividade Dedicado') ||
+                bruto.includes('Data do atendimento [') ||
+                (bruto.includes('SERVIÇO SOLICITADO [') && bruto.includes('Quantidade ['));
+
+            if (temMarcador && bruto.length <= 2500) {
+                const linhasLimpa = bruto
+                    .split(/\r?\n/)
+                    .map(l => l.trim())
+                    .filter(Boolean)
+                    .join('\n');
+
+                if (!melhorTexto || linhasLimpa.length < melhorTexto.length) {
+                    melhorTexto = linhasLimpa;
                 }
             }
         }
 
-        if (trechos.length > 0) {
-            return trechos.join(' | ');
-        }
+        return melhorTexto;
+    }
 
-        const corpoIframe = (doc && doc.body) ? (doc.body.innerText || '').replace(/\s+/g, ' ').trim() : '';
-        if (corpoIframe) {
-            return corpoIframe.slice(0, 600);
-        }
+    function capturarTextoCarimboPosEnvio() {
+        const { doc } = getFormContext();
+        const noIframe = extrairBlocoCarimboDeDocumento(doc);
+        if (noIframe) return noIframe;
 
-        return '(Nenhum texto de carimbo detectado após o envio)';
+        const noPrincipal = extrairBlocoCarimboDeDocumento(document);
+        if (noPrincipal) return noPrincipal;
+
+        return '(Carimbo não encontrado na tela após o envio)';
+    }
+
+    function validarCarimboContraComb(carimboTexto, comb, qtd) {
+        const normCarimbo = normalizarTexto(carimboTexto);
+        const faltaServico = !normCarimbo.includes(normalizarTexto(`SERVIÇO SOLICITADO [${comb.servico}]`));
+        const faltaDesc = !normCarimbo.includes(normalizarTexto(`DESCRIÇÃO DE SERVIÇO SOLICITADO [${comb.descricao}]`));
+        const faltaQtd = !normCarimbo.includes(normalizarTexto(`QUANTIDADE [${qtd}]`));
+        const faltaNota = comb.notas ? !normCarimbo.includes(normalizarTexto(comb.notas)) : false;
+
+        if (!faltaServico && !faltaDesc && !faltaQtd && !faltaNota) {
+            return 'OK';
+        }
+        return 'DIVERGENCIA';
     }
 
     async function aplicarFixos() {
@@ -727,8 +751,8 @@
                 return;
             }
             const textoFormatado = lista.map((item, idx) =>
-                `#${idx + 1} [${item.dataHora}] [${item.letra}] Qtd: ${item.qtd} | Servico: ${item.servico} | Desc: ${item.descricao} | Nota: ${item.notas} | Carimbo: ${item.carimbo}`
-            ).join('\n');
+                `=== ENVIO #${idx + 1} | ${item.dataHora} | [${item.letra}] | Validacao: ${item.validacao} ===\n${item.carimbo}`
+            ).join('\n\n');
 
             try {
                 await navigator.clipboard.writeText(textoFormatado);
@@ -774,13 +798,14 @@
                     await preencherUmaComb(comb, qtd);
 
                     /*
-                    // Envio automático + captura de carimbo
+                    // Envio automático + captura de carimbo (remova /* e */ para ativar)
                     await sleep(300);
                     const btnSalvar = acharBotaoPorRotulo('SALVAR');
                     if (btnSalvar) btnSalvar.click();
                     await sleep(TEMPO_POS_SALVAR_MS);
 
                     const textoCarimbo = capturarTextoCarimboPosEnvio();
+                    const validacao = validarCarimboContraComb(textoCarimbo, comb, qtd);
                     salvarCarimboRegistro({
                         dataHora: new Date().toLocaleString('pt-BR'),
                         letra: comb.letra,
@@ -789,6 +814,7 @@
                         servico: comb.servico,
                         descricao: comb.descricao,
                         notas: comb.notas,
+                        validacao,
                         carimbo: textoCarimbo
                     });
                     atualizarContadorCarimbos();
