@@ -454,7 +454,7 @@
         solicitacao: 'Chamado'
     };
 
-    const TEMPO_POS_SALVAR_MS = 5500;
+    const TEMPO_POS_SALVAR_MS = 3000;
     const TEMPO_POS_RECOMECAR_MS = 1200;
 
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -498,10 +498,8 @@
         if (typeof el.onchange === 'function') el.onchange();
         if (win && win.jQuery) {
             try {
-                const $el = win.jQuery(el);
-                $el.trigger('change');
-                if (typeof $el.material_select === 'function') {
-                    $el.material_select('update');
+                const $el = win.jQuery(el);$el.trigger('change');
+                if (typeof $el.material_select === 'function') {$el.material_select('update');
                 }
             } catch (e) {}
         }
@@ -747,90 +745,3 @@
         painel.querySelector('#dap-copiar-carimbos').addEventListener('click', async () => {
             const lista = lerCarimbosSalvos();
             if (lista.length === 0) {
-                logEl.textContent = 'Nenhum carimbo salvo ainda.';
-                return;
-            }
-            const textoFormatado = lista.map((item, idx) =>
-                `=== ENVIO #${idx + 1} | ${item.dataHora} | [${item.letra}] | Validacao: ${item.validacao} ===\n${item.carimbo}`
-            ).join('\n\n');
-
-            try {
-                await navigator.clipboard.writeText(textoFormatado);
-                logEl.textContent = `${lista.length} carimbo(s) copiado(s) para a área de transferência.`;
-            } catch (e) {
-                logEl.textContent = textoFormatado;
-            }
-        });
-
-        painel.querySelector('#dap-limpar-carimbos').addEventListener('click', () => {
-            limparCarimbosSalvos();
-            atualizarContadorCarimbos();
-            logEl.textContent = 'Carimbos salvos apagados.';
-        });
-
-        painel.querySelector('#dap-zerar').addEventListener('click', () => {
-            painel.querySelectorAll('input[data-comb-id]').forEach(inp => inp.value = 0);
-            logEl.textContent = 'Todas as quantidades voltaram para 0.';
-        });
-
-        painel.querySelector('#dap-rodar').addEventListener('click', async () => {
-            const inputs = Array.from(painel.querySelectorAll('input[data-comb-id]'));
-            const fila = [];
-
-            for (const inp of inputs) {
-                const qtd = parseInt(inp.value, 10) || 0;
-                if (qtd > 0) {
-                    const comb = COMBINACOES.find(x => x.id === inp.dataset.combId);
-                    if (comb) fila.push({ comb, qtd });
-                }
-            }
-
-            if (fila.length === 0) {
-                logEl.textContent = 'Nenhuma combinação com quantidade maior que 0.';
-                return;
-            }
-
-            for (let i = 0; i < fila.length; i++) {
-                const { comb, qtd } = fila[i];
-                logEl.textContent = `(${i + 1}/${fila.length}) [${comb.letra}] Qtd: ${qtd}...`;
-
-                try {
-                    await preencherUmaComb(comb, qtd);
-
-                    /*
-                    // Envio automático + captura de carimbo (remova /* e */ para ativar)
-                    await sleep(300);
-                    const btnSalvar = acharBotaoPorRotulo('SALVAR');
-                    if (btnSalvar) btnSalvar.click();
-                    await sleep(TEMPO_POS_SALVAR_MS);
-
-                    const textoCarimbo = capturarTextoCarimboPosEnvio();
-                    const validacao = validarCarimboContraComb(textoCarimbo, comb, qtd);
-                    salvarCarimboRegistro({
-                        dataHora: new Date().toLocaleString('pt-BR'),
-                        letra: comb.letra,
-                        titulo: comb.titulo,
-                        qtd,
-                        servico: comb.servico,
-                        descricao: comb.descricao,
-                        notas: comb.notas,
-                        validacao,
-                        carimbo: textoCarimbo
-                    });
-                    atualizarContadorCarimbos();
-
-                    await clicarRecomecarSeDisponivel();
-                    */
-                } catch (err) {
-                    logEl.textContent = `Erro em [${comb.letra}]: ${err.message}`;
-                    return;
-                }
-            }
-
-            logEl.textContent = 'Finalizado! (Nada foi enviado)';
-        });
-    }
-
-    montarPainel();
-    setInterval(montarPainel, 1000);
-})();
